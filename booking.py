@@ -107,9 +107,12 @@ def calculate_final_price(base_price: float, nights: int, guests: int,
         two decimal places.
 
     Raises:
-        ValueError: If nights or guests is zero or less, month is not
-            between 1 and 12, or country is not supported.
+        ValueError: If base_price is negative, nights or guests is zero
+            or less, month is not between 1 and 12, or country is not
+            supported.
     """
+    if base_price < 0:
+        raise ValueError(f"base_price cannot be negative, got {base_price}")
     total = calculate_total_price(base_price, nights, guests)
     discounted = apply_seasonal_discount(total, month)
     tax = calculate_tax(discounted, country)

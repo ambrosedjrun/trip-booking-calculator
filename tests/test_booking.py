@@ -103,3 +103,5 @@ def test_calculate_final_price_invalid_inputs_raise():
         calculate_final_price(100, 2, 2, 13, "france")
     with pytest.raises(ValueError):
         calculate_final_price(100, 2, 2, 1, "mars")
+    with pytest.raises(ValueError):
+        calculate_final_price(-100, 2, 2, 1, "france")
