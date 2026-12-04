@@ -51,8 +51,18 @@ def test_format_booking_summary_contains_trip_name():
 
 
 def test_calculate_final_price_returns_correct_value():
-    """100/night, 2 nights, 2 guests = 400; January 15% off = 340; France 20% tax = 68; total 408."""
+    """Jan discount and French tax: 400 -> 340 -> 408."""
     assert calculate_final_price(100, 2, 2, 1, "france") == 408.0
+
+
+def test_calculate_final_price_no_discount_month():
+    """April has no discount: 400 with 20% French tax = 480."""
+    assert calculate_final_price(100, 2, 2, 4, "france") == 480.0
+
+
+def test_calculate_final_price_different_country_tax():
+    """October 5% off then Japan 10% tax: 100 -> 95 -> 104.5."""
+    assert calculate_final_price(100, 1, 1, 10, "japan") == 104.5
 
 
 # ── Edge Case Tests ───────────────────────────────────────────────────────────
@@ -93,15 +103,36 @@ def test_calculate_tax_unknown_country_raises():
         calculate_tax(500, "mars")
 
 
-def test_calculate_final_price_invalid_inputs_raise():
-    """Invalid nights, guests, month or country must raise ValueError."""
-    with pytest.raises(ValueError):
-        calculate_final_price(100, 0, 2, 1, "france")
-    with pytest.raises(ValueError):
-        calculate_final_price(100, 2, 0, 1, "france")
-    with pytest.raises(ValueError):
-        calculate_final_price(100, 2, 2, 13, "france")
-    with pytest.raises(ValueError):
-        calculate_final_price(100, 2, 2, 1, "mars")
+def test_calculate_final_price_zero_base_price_returns_zero():
+    """A base price of zero is valid and gives a final price of zero."""
+    assert calculate_final_price(0, 2, 2, 1, "france") == 0.0
+
+
+def test_calculate_final_price_negative_base_price_raises():
+    """Negative base_price must raise ValueError."""
     with pytest.raises(ValueError):
         calculate_final_price(-100, 2, 2, 1, "france")
+
+
+def test_calculate_final_price_zero_nights_raises():
+    """nights=0 must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 0, 2, 1, "france")
+
+
+def test_calculate_final_price_zero_guests_raises():
+    """guests=0 must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 2, 0, 1, "france")
+
+
+def test_calculate_final_price_invalid_month_raises():
+    """month=13 must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 2, 2, 13, "france")
+
+
+def test_calculate_final_price_unknown_country_raises():
+    """Unknown country must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 2, 2, 1, "mars")
